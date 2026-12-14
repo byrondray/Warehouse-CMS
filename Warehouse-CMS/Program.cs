@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,14 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         options.EnableSensitiveDataLogging();
     }
 });
+
+// Persist Data Protection keys in Postgres. Without this the key ring lives in the
+// container's filesystem and is regenerated on every deploy/restart, which logs
+// everyone out and breaks any form (antiforgery token) left open across a restart.
+builder
+    .Services.AddDataProtection()
+    .SetApplicationName("Warehouse-CMS")
+    .PersistKeysToDbContext<ApplicationDbContext>();
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
